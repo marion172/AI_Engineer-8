@@ -89,7 +89,7 @@ flowchart TD
    ```
 
 3. **Acceder a la documentación interactiva (Swagger UI):**
-   👉 **http://localhost:8000/docs**
+    **http://localhost:8000/docs**
 
 ---
 
