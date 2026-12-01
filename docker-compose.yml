@@ -1,0 +1,43 @@
+services:
+  # ============================================================================
+  # 1. Redis - Cola de trabajos y estado asíncrono de evaluaciones
+  # ============================================================================
+  redis:
+    image: redis:7-alpine
+    container_name: insurance_eval_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  # ============================================================================
+  # 2. API FastAPI + Grafo Multi-Agente + RAG Híbrido + Checkpointer SQLite
+  # ============================================================================
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: insurance_eval_api
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - CHECKPOINT_DB_PATH=/app/data/checkpoints.db
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./data:/app/data
+
+volumes:
+  redis_data:
